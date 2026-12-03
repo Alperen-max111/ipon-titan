@@ -32,7 +32,7 @@
   <aside class="side">
     <div class="brand"><div class="logo">T</div><div><strong>IPON TITAN</strong><small>CONTROL CENTER</small></div></div>
     <div><div class="navlabel">ANA MENÜ</div><nav class="nav">
-      <button class="active" data-page="overview">◈ Genel Bakış</button><button data-page="core">✧ TITAN CORE</button><button data-page="projects">▦ WORLD / Projeler</button><button data-page="tasks">✓ Görevler</button><button data-page="memory">⌁ MEMORY</button><button data-page="modules">⬡ Modüller</button>
+      <button class="active" data-page="overview">◈ Genel Bakış</button><button data-page="core">✧ TITAN CORE</button><button data-page="projects">▦ WORLD / Projeler</button><button data-page="tasks">✓ Görevler</button><button data-page="memory">⌁ MEMORY</button><button data-page="modules">⬡ Modüller</button><button data-page="link">🌐 IPON LINK</button>
     </nav></div>
     <div class="sidebottom"><div class="status"><span class="dot"></span><span id="systemStatus">Sistem kontrol ediliyor</span></div><button class="secondary" id="logout" style="width:100%;margin-top:10px">Oturumu kapat</button></div>
   </aside>
@@ -49,6 +49,22 @@
     <section class="section" id="page-projects"><div class="panel"><div class="panelhead"><h3>▦ TITAN WORLD / Projeler</h3></div><form id="projectForm" class="chatform"><input class="field" name="name" placeholder="Yeni proje adı…" maxlength="80" required><input class="field" name="description" placeholder="Kısa açıklama (isteğe bağlı)" maxlength="500"><button class="primary">Oluştur</button></form><div id="projectsList" class="list" style="margin-top:15px"></div></div></section>
     <section class="section" id="page-tasks"><div class="panel"><div class="panelhead"><h3>✓ Görev merkezi</h3></div><form id="taskForm" class="chatform"><input class="field" name="title" placeholder="Yapılacak görev…" maxlength="160" required><button class="primary">Ekle</button></form><div id="tasksList" class="list" style="margin-top:15px"></div></div></section>
     <section class="section" id="page-memory"><div class="panel"><div class="panelhead"><h3>⌁ TITAN MEMORY</h3></div><p class="muted">Buraya eklediğin notlar yalnızca senin hesabına kaydedilir ve TITAN CORE yanıtlarında kullanılabilir.</p><form id="memoryForm" class="chatform"><input class="field" name="content" placeholder="TITAN'ın hatırlamasını istediğin not…" maxlength="1000" required><button class="primary">Kaydet</button></form><div id="memoryList" class="list" style="margin-top:15px"></div></div></section>
+    <section class="section" id="page-link">
+      <div class="hero"><div class="eyebrow">IPON AI × IPON TITAN</div><h2>Tek ekosistem. İki yapay zekâ.</h2><p>İki sistem bağımsız düşünür, yanıtlarını karşılaştırır, ortak sonuç üretir ve proje, görev, hafıza verilerini hesabına özel eşitler.</p><div class="row"><span id="linkStatus" class="userchip">Bağlantı kontrol ediliyor…</span><button class="secondary" id="linkRefresh" type="button">Durumu yenile</button></div></div>
+      <div class="cards">
+        <div class="module"><span class="symbol">🧠</span><strong>DUAL BRAIN</strong><small>İki bağımsız yanıt</small></div><div class="module"><span class="symbol">⚖️</span><strong>AI DEBATE</strong><small>Karşılaştırma ve ortak karar</small></div><div class="module"><span class="symbol">🧭</span><strong>AUTO ROUTER</strong><small>Göreve uygun motor</small></div><div class="module"><span class="symbol">⌁</span><strong>SHARED MEMORY</strong><small>Hesaba özel ortak hafıza</small></div><div class="module"><span class="symbol">↔</span><strong>TASK BRIDGE</strong><small>Görev aktarımı</small></div><div class="module"><span class="symbol">▦</span><strong>PROJECT SYNC</strong><small>Proje eşitleme</small></div><div class="module"><span class="symbol">🔎</span><strong>CROSS SEARCH</strong><small>Çapraz araştırma</small></div><div class="module"><span class="symbol">🚨</span><strong>ERROR RADAR</strong><small>Hata takibi</small></div><div class="module"><span class="symbol">⚙</span><strong>WORKFLOW</strong><small>Çok aşamalı iş akışı</small></div><div class="module"><span class="symbol">📊</span><strong>DASHBOARD</strong><small>Birleşik kontrol merkezi</small></div>
+      </div>
+      <div class="panel"><div class="panelhead"><h3>Ortak AI çalışma alanı</h3><span class="eyebrow">DUAL ENGINE</span></div>
+        <textarea id="linkPrompt" class="field" rows="4" maxlength="5000" placeholder="İki yapay zekânın birlikte çözmesini istediğin görevi yaz…"></textarea>
+        <div class="row" style="flex-wrap:wrap;margin-top:12px"><button class="primary" data-link-mode="auto" type="button">✨ Otomatik yönlendir</button><button class="secondary" data-link-mode="dual" type="button">🧠 İki yanıtı göster</button><button class="secondary" data-link-mode="debate" type="button">⚖️ AI tartışması</button><button class="secondary" data-link-mode="research" type="button">🔎 Çapraz araştır</button><button class="secondary" data-link-mode="workflow" type="button">⚙️ İş akışını çalıştır</button></div>
+        <div id="linkRunStatus" class="muted" style="margin-top:10px">Bir görev yazıp çalışma türünü seç.</div><div id="linkResult" class="bubble bot" style="max-width:100%;margin-top:12px;min-height:70px">Sonuç burada görüntülenecek.</div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="panel"><div class="panelhead"><h3>Proje ve hafıza eşitleme</h3></div><p class="muted">IPON AI ve TITAN hesabındaki projeler, görevler ve kayıtlı notlar karşılıklı eşitlenir. Aynı hesap dışında veri aktarılmaz.</p><button class="primary" id="linkSync" type="button">↔ Şimdi eşitle</button><div id="linkSyncStatus" class="muted" style="margin-top:10px"></div></div>
+        <div class="panel"><div class="panelhead"><h3>Görev köprüsü</h3></div><input id="bridgeTaskTitle" class="field" maxlength="200" placeholder="IPON AI'ya aktarılacak görev"><input id="bridgeTaskDescription" class="field" maxlength="3000" style="margin-top:8px" placeholder="Görev açıklaması (isteğe bağlı)"><button class="secondary" id="bridgeTaskSend" type="button" style="margin-top:8px">Görevi IPON AI'ya aktar</button><div id="bridgeTaskStatus" class="muted" style="margin-top:8px"></div></div>
+      </div>
+      <div class="panel" style="margin-top:16px"><div class="panelhead"><h3>Birleşik sistem panosu</h3><button class="secondary" id="linkDashboardRefresh" type="button">Yenile</button></div><div id="linkStats" class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div><div class="grid2"><div><h3>Son ortak çalışmalar</h3><div id="linkRuns" class="list"></div></div><div><h3>ERROR RADAR</h3><div id="linkErrors" class="list"></div></div></div></div>
+    </section>
     <section class="section" id="page-modules"><div class="panel"><div class="panelhead"><h3>⬡ Modül merkezi</h3></div><p class="muted">Bu ilk sürümde aktif olan modüller ve geliştirme aşamaları.</p><div class="list" id="moduleList"></div></div></section>
   </main>
 </div>
@@ -63,7 +79,7 @@ $("showRegister").onclick=()=>showAuth(true);$("showLogin").onclick=()=>showAuth
 async function authSubmit(form,kind){$(form).onsubmit=async e=>{e.preventDefault();$("authError").textContent="";const data=Object.fromEntries(new FormData(e.target));try{const result=await api("/api/auth/"+kind,{method:"POST",body:JSON.stringify(data)});token=result.token;currentUser=result.user;localStorage.setItem("titan_token",token);await boot();}catch(err){$("authError").textContent=err.message;}};}
 authSubmit("loginForm","login");authSubmit("registerForm","register");
 async function boot(){try{const [me,health]=await Promise.all([api("/api/me"),fetch("/api/health").then(r=>r.json())]);currentUser=me.user;$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userChip").textContent="◉ "+currentUser.username;$("systemStatus").textContent=health.ai?"CORE bağlantısı hazır":"CORE API anahtarı bekleniyor";await Promise.all([loadProjects(),loadTasks(),loadMemories()]);renderModules();}catch(e){token="";localStorage.removeItem("titan_token");showAuth(false);if(e.message!=="Önce giriş yapmalısın.")$("authError").textContent=e.message;}}
-function navigate(page){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));$("page-"+page).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));const titles={overview:["Sınırların ötesine geç.","Projelerini, görevlerini ve yapay zekâ araçlarını tek merkezden yönet."],core:["TITAN CORE","Ana yapay zekâ çalışma alanın."],projects:["TITAN WORLD","Projelerini oluştur ve düzenle."],tasks:["Görev merkezi","Fikirlerini tamamlanabilir adımlara dönüştür."],memory:["TITAN MEMORY","Kendi notlarını güvenle sakla."],modules:["Modül merkezi","TITAN'ın bileşenlerini keşfet."]};$("pageTitle").textContent=titles[page][0];$("pageSub").textContent=titles[page][1];}
+function navigate(page){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));$("page-"+page).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));const titles={overview:["Sınırların ötesine geç.","Projelerini, görevlerini ve yapay zekâ araçlarını tek merkezden yönet."],core:["TITAN CORE","Ana yapay zekâ çalışma alanın."],projects:["TITAN WORLD","Projelerini oluştur ve düzenle."],tasks:["Görev merkezi","Fikirlerini tamamlanabilir adımlara dönüştür."],memory:["TITAN MEMORY","Kendi notlarını güvenle sakla."],modules:["Modül merkezi","TITAN'ın bileşenlerini keşfet."],link:["IPON LINK","IPON AI ve TITAN tek ekosistemde."]};$("pageTitle").textContent=titles[page][0];$("pageSub").textContent=titles[page][1];}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>navigate(b.dataset.page));document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>navigate(b.dataset.go));
 $("logout").onclick=()=>{token="";currentUser=null;localStorage.removeItem("titan_token");showAuth(false);};
 async function loadProjects(){try{const d=await api("/api/projects");const html=d.projects.length?d.projects.map(p=>'<div class="item"><div><strong>'+esc(p.name)+'</strong><br><small>'+esc(p.description||"Açıklama eklenmedi")+'</small></div><div class="row"><small>'+new Date(p.created_at).toLocaleDateString("tr-TR")+'</small><button class="danger" data-delete-project="'+esc(p.id)+'" type="button">Sil</button></div></div>').join(''):'<div class="empty">Henüz proje yok. İlk projenin adını yukarıya yaz.</div>';$("projectsList").innerHTML=html;document.querySelectorAll("[data-delete-project]").forEach(b=>b.onclick=async()=>{if(!confirm("Bu projeyi ve projeye bağlı görevleri silmek istiyor musun?"))return;try{await api("/api/projects/"+encodeURIComponent(b.dataset.deleteProject),{method:"DELETE"});await Promise.all([loadProjects(),loadTasks()]);}catch(err){alert(err.message);}});$("overviewProjects").innerHTML=d.projects.slice(0,3).map(p=>'<div class="item"><strong>'+esc(p.name)+'</strong><small>Proje</small></div>').join('')||'<div class="empty">Henüz proje oluşturmadın.</div>';}catch(e){$("projectsList").textContent=e.message;}}
@@ -76,6 +92,53 @@ $("memoryForm").onsubmit=async e=>{e.preventDefault();try{await api("/api/memori
 function renderModules(){$("moduleList").innerHTML=modules.map(m=>'<div class="item"><div><strong>'+m[0]+'</strong><br><small>'+m[1]+'</small></div><small>'+m[2]+'</small></div>').join('');}
 function addBubble(text,who){const el=document.createElement("div");el.className="bubble "+who;el.textContent=text;$("chatLog").appendChild(el);$("chatLog").scrollTop=$("chatLog").scrollHeight;return el;}
 $("chatForm").onsubmit=async e=>{e.preventDefault();const input=$("chatInput"),message=input.value.trim();if(!message)return;input.value="";addBubble(message,"me");const wait=addBubble("TITAN CORE düşünüyor…","bot");try{const d=await api("/api/core/chat",{method:"POST",body:JSON.stringify({message})});wait.textContent=d.reply;}catch(err){wait.textContent=err.message;}};
+
+async function loadLinkDashboard(){
+  const status=$("linkStatus");
+  try {
+    const [health,dash]=await Promise.all([api("/api/link/status"),api("/api/link/dashboard")]);
+    status.textContent=health.connected?"🟢 IPON AI bağlantısı aktif":"🔴 Bağlantı bekleniyor";
+    status.style.color=health.connected?"#50e3ad":"#ff9aaa";
+    const stats=dash.counts||{};
+    const cards=[["Projeler",stats.projects||0],["Görevler",stats.tasks||0],["Hafıza",stats.memories||0],["Ortak çalışmalar",(dash.runs||[]).length]];
+    $("linkStats").innerHTML=cards.map(([label,value])=>'<div class="module"><strong>'+esc(label)+'</strong><div style="font-size:25px;font-weight:800;margin-top:8px">'+esc(value)+'</div></div>').join("");
+    $("linkRuns").innerHTML=(dash.runs||[]).map(run=>'<div class="item"><div><strong>'+esc(run.mode.toUpperCase())+'</strong><br><small>'+esc(run.prompt.slice(0,90))+'</small></div><small>'+new Date(run.created_at).toLocaleDateString("tr-TR")+'</small></div>').join("")||'<div class="empty">Henüz ortak çalışma yok.</div>';
+    $("linkErrors").innerHTML=(dash.errors||[]).map(err=>'<div class="item"><div><strong>'+esc(err.source)+'</strong><br><small>'+esc(err.message)+'</small></div><small>'+(err.resolved?"Çözüldü":"Açık")+'</small></div>').join("")||'<div class="empty">Kayıtlı hata yok. Sistem temiz.</div>';
+  } catch(e){status.textContent="Bağlantı kontrol edilemedi: "+e.message;}
+}
+async function runLink(mode){
+  const prompt=$("linkPrompt").value.trim();
+  if(!prompt){$("linkRunStatus").textContent="Önce bir görev yaz.";return;}
+  const result=$("linkResult"),status=$("linkRunStatus");
+  document.querySelectorAll("[data-link-mode]").forEach(b=>b.disabled=true);
+  result.textContent="İki yapay zekâ çalışıyor. Bu işlem biraz sürebilir…";
+  status.textContent="TITAN CORE ve IPON AI görev üzerinde çalışıyor.";
+  try{
+    const d=await api("/api/link/run",{method:"POST",body:JSON.stringify({prompt,mode})});
+    result.textContent=d.reply||"Yanıt alınamadı.";
+    status.textContent="✅ Tamamlandı • Mod: "+d.mode+" • Sistemler: "+d.systems.join(" + ");
+    await loadLinkDashboard();
+  }catch(e){result.textContent="⚠️ "+e.message;status.textContent="İşlem tamamlanamadı.";}
+  finally{document.querySelectorAll("[data-link-mode]").forEach(b=>b.disabled=false);}
+}
+document.querySelectorAll("[data-link-mode]").forEach(b=>b.addEventListener("click",()=>runLink(b.dataset.linkMode)));
+$("linkRefresh").addEventListener("click",loadLinkDashboard);
+$("linkDashboardRefresh").addEventListener("click",loadLinkDashboard);
+$("linkSync").addEventListener("click",async()=>{
+  $("linkSync").disabled=true;$("linkSyncStatus").textContent="Projeler, görevler ve hafıza eşitleniyor…";
+  try{const d=await api("/api/link/sync",{method:"POST",body:"{}"});$("linkSyncStatus").textContent="✅ Eşitleme tamamlandı. Gelen: "+JSON.stringify(d.imported)+" • Gönderilen: "+JSON.stringify(d.exported);await loadLinkDashboard();}
+  catch(e){$("linkSyncStatus").textContent="⚠️ "+e.message;}
+  finally{$("linkSync").disabled=false;}
+});
+$("bridgeTaskSend").addEventListener("click",async()=>{
+  const title=$("bridgeTaskTitle").value.trim();
+  if(!title){$("bridgeTaskStatus").textContent="Görev başlığı yaz.";return;}
+  $("bridgeTaskSend").disabled=true;
+  try{await api("/api/link/task",{method:"POST",body:JSON.stringify({title,description:$("bridgeTaskDescription").value.trim()})});$("bridgeTaskTitle").value="";$("bridgeTaskDescription").value="";$("bridgeTaskStatus").textContent="✅ Görev IPON AI'ya aktarıldı.";}
+  catch(e){$("bridgeTaskStatus").textContent="⚠️ "+e.message;}
+  finally{$("bridgeTaskSend").disabled=false;}
+});
+
 fetch("/api/health").then(r=>r.json()).then(d=>{$("systemStatus").textContent=d.ok?(d.ai?"Sistem çevrim içi":"AI anahtarı bekleniyor"):"Bağlantı sorunu";}).catch(()=>{$("systemStatus").textContent="Sunucuya ulaşılamıyor";});
 if(token)boot();else showAuth(false);
 </script>
