@@ -116,7 +116,7 @@ app.get("/api/health", (req, res) => {
 });
 
 async function proxyIponAuth(pathname, body, res) {
-  const base = String(process.env.IPON_AI_API_URL || "").replace(/\\/$/, "");
+  const base = String(process.env.IPON_AI_API_URL || "https://ipon-ai-3.onrender.com").replace(/\/$/, "");
   if (!base) return res.status(503).json({ error: "IPON_AI_API_URL Render ayarına eklenmeli." });
   try {
     const upstream = await fetch(base + pathname, {
