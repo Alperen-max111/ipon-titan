@@ -6,6 +6,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { Pool } = require("pg");
 const path = require("path");
+const { createHmac, timingSafeEqual } = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -95,44 +96,37 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-app.post("/api/auth/register", authLimiter, requireDatabase, async (req, res) => {
+async function proxyIponAuth(pathname, body, res) {
+  const base = String(process.env.IPON_AI_API_URL || "").replace(/\\/$/, "");
+  if (!base) return res.status(503).json({ error: "IPON_AI_API_URL Render ayarına eklenmeli." });
   try {
-    const username = String(req.body.username || "").trim().slice(0, 24);
-    const email = String(req.body.email || "").trim().toLowerCase();
-    const password = String(req.body.password || "");
-    if (username.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) {
-      return res.status(400).json({ error: "Kullanıcı adı en az 3, şifre en az 8 karakter olmalı; geçerli e-posta gir." });
-    }
-    const id = makeId();
-    const hash = await bcrypt.hash(password, 12);
-    await pool.query(
-      "INSERT INTO titan_users (id, username, email, password_hash) VALUES ($1,$2,$3,$4)",
-      [id, username, email, hash]
-    );
-    const token = jwt.sign({ sub: id, username }, process.env.TOKEN_SECRET, { expiresIn: "7d" });
-    res.status(201).json({ token, user: { id, username, email } });
+    const upstream = await fetch(base + pathname, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await upstream.json().catch(() => ({}));
+    return res.status(upstream.status).json(data);
   } catch (error) {
-    if (error.code === "23505") return res.status(409).json({ error: "Bu e-posta zaten kayıtlı." });
-    console.error("Register:", error.message);
-    res.status(500).json({ error: "Kayıt tamamlanamadı." });
+    console.error("IPON AI auth bağlantısı:", error.message);
+    return res.status(502).json({ error: "IPON AI hesap servisine ulaşılamadı." });
   }
+}
+
+app.post("/api/auth/register", authLimiter, requireDatabase, (req, res) => {
+  const username = String(req.body.username || "").trim();
+  const password = String(req.body.password || "");
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username) || password.length < 8 || password.length > 128) {
+    return res.status(400).json({ error: "Kullanıcı adı 3-20 karakter; şifre 8-128 karakter olmalı." });
+  }
+  return proxyIponAuth("/api/auth/register", { username, password }, res);
 });
 
-app.post("/api/auth/login", authLimiter, requireDatabase, async (req, res) => {
-  try {
-    const email = String(req.body.email || "").trim().toLowerCase();
-    const password = String(req.body.password || "");
-    const result = await pool.query("SELECT id, username, email, password_hash FROM titan_users WHERE email=$1", [email]);
-    const user = result.rows[0];
-    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-      return res.status(401).json({ error: "E-posta veya şifre hatalı." });
-    }
-    const token = jwt.sign({ sub: user.id, username: user.username }, process.env.TOKEN_SECRET, { expiresIn: "7d" });
-    res.json({ token, user: { id: user.id, username: user.username, email: user.email } });
-  } catch (error) {
-    console.error("Login:", error.message);
-    res.status(500).json({ error: "Giriş yapılamadı." });
-  }
+app.post("/api/auth/login", authLimiter, requireDatabase, (req, res) => {
+  const username = String(req.body.username || "").trim();
+  const password = String(req.body.password || "");
+  if (!username || !password) return res.status(400).json({ error: "Kullanıcı adı ve şifre gerekli." });
+  return proxyIponAuth("/api/auth/login", { username, password }, res);
 });
 
 app.get("/api/me", requireDatabase, requireAuth, async (req, res) => {
