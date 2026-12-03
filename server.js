@@ -69,15 +69,34 @@ function requireDatabase(req, res, next) {
   next();
 }
 
-function requireAuth(req, res, next) {
-  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (!token) return res.status(401).json({ error: "Önce giriş yapmalısın." });
+async function requireAuth(req, res, next) {
+  const token = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+  let payload = null;
   try {
-    const payload = jwt.verify(token, process.env.TOKEN_SECRET);
-    req.user = { id: payload.sub, username: payload.username };
-    next();
+    const parts = token.split(".");
+    if (parts.length !== 2 || !process.env.TOKEN_SECRET) throw new Error("Invalid token");
+    const [data, signature] = parts;
+    const expected = createHmac("sha256", process.env.TOKEN_SECRET).update(data).digest("base64url");
+    const a = Buffer.from(signature), b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) throw new Error("Invalid signature");
+    payload = JSON.parse(Buffer.from(data, "base64url").toString("utf8"));
+    if (payload.role !== "user" || !payload.id || !payload.exp || payload.exp < Date.now()) throw new Error("Expired token");
   } catch {
-    return res.status(401).json({ error: "Oturum geçersiz veya süresi dolmuş. Yeniden giriş yap." });
+    return res.status(401).json({ error: "IPON AI oturumu geçersiz. Yeniden giriş yap." });
+  }
+  try {
+    const username = String(payload.username || "IPON Kullanıcısı");
+    await pool.query(
+      `INSERT INTO titan_users (id, username, email, password_hash)
+       VALUES ($1, $2, $3, 'IPON_AI_SHARED_ACCOUNT')
+       ON CONFLICT (id) DO UPDATE SET username = EXCLUDED.username`,
+      [String(payload.id), username, String(payload.id) + "@ipon-ai.local"]
+    );
+    req.user = { id: String(payload.id), username };
+    next();
+  } catch (error) {
+    console.error("Ortak hesap eşitleme:", error.message);
+    return res.status(500).json({ error: "IPON hesabı TITAN'a bağlanamadı." });
   }
 }
 
