@@ -286,7 +286,35 @@ app.post("/api/core/chat", chatLimiter, requireDatabase, requireAuth, async (req
       console.error("Groq:", data.error?.message || response.status);
       return res.status(502).json({ error: "TITAN CORE şu anda yanıt üretemedi. API ayarını kontrol et." });
     }
-    res.json({ reply: data.choices?.[0]?.message?.content || "Şu anda yanıt oluşturamadım." });
+    const titanDraft = data.choices?.[0]?.message?.content || "Şu anda yanıt oluşturamadım.";
+    const bridgeSecret = process.env.IPON_BRIDGE_SECRET || "";
+    const iponBase = String(process.env.IPON_AI_API_URL || "https://ipon-ai-3.onrender.com").replace(/\/$/, "");
+    if (bridgeSecret) {
+      try {
+        const shared = await fetch(iponBase + "/api/bridge/collaborate", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-IPON-Bridge-Key": bridgeSecret
+          },
+          body: JSON.stringify({ userId: req.user.id, message, titanDraft })
+        });
+        const sharedData = await shared.json().catch(() => ({}));
+        if (shared.ok && sharedData.reply) {
+          return res.json({
+            reply: sharedData.reply,
+            collaboration: { active: true, systems: ["TITAN CORE", "IPON AI"] }
+          });
+        }
+        console.error("IPON LINK yanıtı:", sharedData.error || shared.status);
+      } catch (bridgeError) {
+        console.error("IPON LINK bağlantısı:", bridgeError.message);
+      }
+    }
+    res.json({
+      reply: titanDraft,
+      collaboration: { active: false, reason: bridgeSecret ? "IPON AI bağlantısına ulaşılamadı." : "IPON_BRIDGE_SECRET ayarlanmamış." }
+    });
   } catch (error) {
     console.error("Core chat:", error.message);
     res.status(500).json({ error: "TITAN CORE bağlantısında sorun oluştu." });
