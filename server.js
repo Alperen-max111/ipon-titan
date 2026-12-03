@@ -213,9 +213,26 @@ app.post("/api/core/chat", chatLimiter, requireDatabase, requireAuth, async (req
   const message = String(req.body.message || "").trim().slice(0, 6000);
   if (!message) return res.status(400).json({ error: "Mesaj boş olamaz." });
 
-  // TITAN CORE kimliği için deterministik yanıt.
-  const identityQuestion = message.toLocaleLowerCase("tr-TR");
-  if (identityQuestion.includes("sen kimsin") || identityQuestion.includes("kimsin sen") || identityQuestion.includes("kendini tanıt") || identityQuestion.includes("hangi yapay zekâsın") || identityQuestion.includes("hangi yapay zekasın") || identityQuestion.includes("hangi modelsin")) {
+  // TITAN CORE kimliği: farklı doğal dildeki tanıtım sorularını yakala.
+  const identityQuestion = message
+    .toLocaleLowerCase("tr-TR")
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[’']/g, "")
+    .replace(/[^a-z0-9\\s]/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+
+  const identityPatterns = [
+    /\\bsen kimsin\\b/, /\\bkimsin sen\\b/, /\\bsen nesin\\b/, /\\bnesin sen\\b/,
+    /\\bkendini tanit\\b/, /\\bkendini anlat\\b/, /\\bkim oldugunu soyle\\b/,
+    /\\bhangi yapay zeka(sin|sin sen)?\\b/, /\\bne tur yapay zeka(sin)?\\b/,
+    /\\bhangi model(sin)?\\b/, /\\bmodelin ne\\b/, /\\bhangi ai(sin)?\\b/,
+    /\\badin ne\\b/, /\\bismin ne\\b/, /\\btitan core (nedir|kimdir)\\b/,
+    /\\b(ipon titan|titan core) nedir\\b/
+  ];
+
+  if (identityPatterns.some(pattern => pattern.test(identityQuestion))) {
     return res.json({
       reply: "Ben TITAN CORE. IPON AI'ın yan yapay zekâ modeliyim. Ana yapay zekâ IPON AI'dır. IPON TITAN platformunda çalışarak IPON AI ekosistemine bağlı şekilde sana yardımcı olurum."
     });
