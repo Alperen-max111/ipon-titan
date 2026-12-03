@@ -19,12 +19,12 @@
   <div class="brand" style="padding:0"><div class="logo">T</div><div><strong>IPON TITAN</strong><small>INTELLIGENCE, BEYOND LIMITS</small></div></div>
   <div id="loginBox">
     <h2>Platforma giriş yap</h2><p class="muted">TITAN çalışma alanına hoş geldin.</p>
-    <form id="loginForm"><label>E-posta<input class="field" name="email" type="email" required autocomplete="email"></label><label>Şifre<input class="field" name="password" type="password" required autocomplete="current-password"></label><button class="primary">Giriş yap</button></form>
+    <form id="loginForm"><label>IPON AI kullanıcı adın<input class="field" name="username" required autocomplete="username"></label><label>IPON AI şifren<input class="field" name="password" type="password" required autocomplete="current-password"></label><button class="primary">Giriş yap</button></form>
     <p class="muted">Hesabın yok mu? <span class="switch" id="showRegister">Hesap oluştur</span></p>
   </div>
   <div id="registerBox" class="hidden">
-    <h2>TITAN'a katıl</h2><p class="muted">Kendi güvenli çalışma alanını oluştur.</p>
-    <form id="registerForm"><label>Kullanıcı adı<input class="field" name="username" minlength="3" maxlength="24" required></label><label>E-posta<input class="field" name="email" type="email" required></label><label>Şifre (en az 8 karakter)<input class="field" name="password" type="password" minlength="8" required></label><button class="primary">Hesap oluştur</button></form>
+    <h2>IPON hesabını oluştur</h2><p class="muted">Bu hesap IPON AI ve TITAN’da ortak kullanılacak.</p>
+    <form id="registerForm"><label>Kullanıcı adı<input class="field" name="username" minlength="3" maxlength="20" required autocomplete="username"></label><label>Şifre (en az 8 karakter)<input class="field" name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label><button class="primary">IPON hesabı oluştur</button></form>
     <p class="muted">Hesabın var mı? <span class="switch" id="showLogin">Giriş yap</span></p>
   </div><div class="notice" id="authError"></div>
 </div>
