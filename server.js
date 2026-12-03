@@ -217,19 +217,19 @@ app.post("/api/core/chat", chatLimiter, requireDatabase, requireAuth, async (req
   const identityQuestion = message
     .toLocaleLowerCase("tr-TR")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[’']/g, "")
-    .replace(/[^a-z0-9\\s]/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 
   const identityPatterns = [
-    /\\bsen kimsin\\b/, /\\bkimsin sen\\b/, /\\bsen nesin\\b/, /\\bnesin sen\\b/,
-    /\\bkendini tanit\\b/, /\\bkendini anlat\\b/, /\\bkim oldugunu soyle\\b/,
-    /\\bhangi yapay zeka(sin|sin sen)?\\b/, /\\bne tur yapay zeka(sin)?\\b/,
-    /\\bhangi model(sin)?\\b/, /\\bmodelin ne\\b/, /\\bhangi ai(sin)?\\b/,
-    /\\badin ne\\b/, /\\bismin ne\\b/, /\\btitan core (nedir|kimdir)\\b/,
-    /\\b(ipon titan|titan core) nedir\\b/
+    /\bsen kimsin\b/, /\bkimsin sen\b/, /\bsen nesin\b/, /\bnesin sen\b/,
+    /\bkendini tanit\b/, /\bkendini anlat\b/, /\bkim oldugunu soyle\b/,
+    /\bhangi yapay zeka(sin|sin sen)?\b/, /\bne tur yapay zeka(sin)?\b/,
+    /\bhangi model(sin)?\b/, /\bmodelin ne\b/, /\bhangi ai(sin)?\b/,
+    /\badin ne\b/, /\bismin ne\b/, /\btitan core (nedir|kimdir)\b/,
+    /\b(ipon titan|titan core) nedir\b/
   ];
 
   if (identityPatterns.some(pattern => pattern.test(identityQuestion))) {
