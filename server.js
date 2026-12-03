@@ -70,7 +70,7 @@ function requireDatabase(req, res, next) {
 }
 
 async function requireAuth(req, res, next) {
-  const token = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   let payload = null;
   try {
     const parts = token.split(".");
