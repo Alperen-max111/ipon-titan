@@ -103,7 +103,8 @@ async function loadLinkDashboard(){
     const cards=[["Projeler",stats.projects||0],["Görevler",stats.tasks||0],["Hafıza",stats.memories||0],["Ortak çalışmalar",(dash.runs||[]).length]];
     $("linkStats").innerHTML=cards.map(([label,value])=>'<div class="module"><strong>'+esc(label)+'</strong><div style="font-size:25px;font-weight:800;margin-top:8px">'+esc(value)+'</div></div>').join("");
     $("linkRuns").innerHTML=(dash.runs||[]).map(run=>'<div class="item"><div><strong>'+esc(run.mode.toUpperCase())+'</strong><br><small>'+esc(run.prompt.slice(0,90))+'</small></div><small>'+new Date(run.created_at).toLocaleDateString("tr-TR")+'</small></div>').join("")||'<div class="empty">Henüz ortak çalışma yok.</div>';
-    $("linkErrors").innerHTML=(dash.errors||[]).map(err=>'<div class="item"><div><strong>'+esc(err.source)+'</strong><br><small>'+esc(err.message)+'</small></div><small>'+(err.resolved?"Çözüldü":"Açık")+'</small></div>').join("")||'<div class="empty">Kayıtlı hata yok. Sistem temiz.</div>';
+    $("linkErrors").innerHTML=(dash.errors||[]).map(err=>'<div class="item"><div><strong>'+esc(err.source)+'</strong><br><small>'+esc(err.message)+'</small></div><div class="row"><small>'+(err.resolved?"Çözüldü":"Açık")+'</small>'+(!err.resolved?'<button class="danger" data-resolve-error="'+esc(err.id)+'" type="button">Kapat</button>':"")+'</div></div>').join("")||'<div class="empty">Kayıtlı hata yok. Sistem temiz.</div>';
+    document.querySelectorAll("[data-resolve-error]").forEach(b=>b.onclick=async()=>{try{await api("/api/link/errors/"+encodeURIComponent(b.dataset.resolveError)+"/resolve",{method:"POST",body:"{}"});await loadLinkDashboard();}catch(e){alert(e.message);}});
   } catch(e){status.textContent="Bağlantı kontrol edilemedi: "+e.message;}
 }
 async function runLink(mode){
