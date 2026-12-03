@@ -212,6 +212,14 @@ app.post("/api/core/chat", chatLimiter, requireDatabase, requireAuth, async (req
   if (!process.env.GROQ_API_KEY) return res.status(503).json({ error: "TITAN CORE için GROQ_API_KEY sunucu ayarına eklenmeli." });
   const message = String(req.body.message || "").trim().slice(0, 6000);
   if (!message) return res.status(400).json({ error: "Mesaj boş olamaz." });
+
+  // TITAN CORE kimliği için deterministik yanıt: modelin yanlış marka/model iddiasında bulunmasını önler.
+  if (/\\b(sen kimsin|kimsin sen|kendini tanıt|hangi yapay zek[aâ]sın|hangi modelsin)\\b/i.test(message)) {
+    return res.json({
+      reply: "Ben TITAN CORE. IPON AI'ın yan yapay zekâ modeliyim. Ana yapay zekâ IPON AI'dır. IPON TITAN platformunda çalışarak IPON AI ekosistemine bağlı şekilde sana yardımcı olurum."
+    });
+  }
+
   try {
     const memories = await pool.query("SELECT content FROM titan_memories WHERE user_id=$1 ORDER BY created_at DESC LIMIT 12", [req.user.id]);
     const context = memories.rows.map(row => row.content).join("\n");
