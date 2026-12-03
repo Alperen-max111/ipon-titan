@@ -168,6 +168,15 @@ app.post("/api/projects", requireDatabase, requireAuth, async (req, res) => {
   res.status(201).json({ project: { id, name, description } });
 });
 
+app.delete("/api/projects/:id", requireDatabase, requireAuth, async (req, res) => {
+  const result = await pool.query(
+    "DELETE FROM titan_projects WHERE id=$1 AND user_id=$2 RETURNING id",
+    [req.params.id, req.user.id]
+  );
+  if (!result.rows[0]) return res.status(404).json({ error: "Proje bulunamadı." });
+  res.json({ success: true });
+});
+
 app.get("/api/tasks", requireDatabase, requireAuth, async (req, res) => {
   const result = await pool.query("SELECT id, project_id, title, done, created_at FROM titan_tasks WHERE user_id=$1 ORDER BY created_at DESC", [req.user.id]);
   res.json({ tasks: result.rows });
@@ -195,6 +204,15 @@ app.patch("/api/tasks/:id", requireDatabase, requireAuth, async (req, res) => {
   res.json({ task: result.rows[0] });
 });
 
+app.delete("/api/tasks/:id", requireDatabase, requireAuth, async (req, res) => {
+  const result = await pool.query(
+    "DELETE FROM titan_tasks WHERE id=$1 AND user_id=$2 RETURNING id",
+    [req.params.id, req.user.id]
+  );
+  if (!result.rows[0]) return res.status(404).json({ error: "Görev bulunamadı." });
+  res.json({ success: true });
+});
+
 app.get("/api/memories", requireDatabase, requireAuth, async (req, res) => {
   const result = await pool.query("SELECT id, content, created_at FROM titan_memories WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100", [req.user.id]);
   res.json({ memories: result.rows });
@@ -206,6 +224,15 @@ app.post("/api/memories", requireDatabase, requireAuth, async (req, res) => {
   const id = makeId();
   await pool.query("INSERT INTO titan_memories (id,user_id,content) VALUES ($1,$2,$3)", [id, req.user.id, content]);
   res.status(201).json({ memory: { id, content } });
+});
+
+app.delete("/api/memories/:id", requireDatabase, requireAuth, async (req, res) => {
+  const result = await pool.query(
+    "DELETE FROM titan_memories WHERE id=$1 AND user_id=$2 RETURNING id",
+    [req.params.id, req.user.id]
+  );
+  if (!result.rows[0]) return res.status(404).json({ error: "Kayıtlı not bulunamadı." });
+  res.json({ success: true });
 });
 
 app.post("/api/core/chat", chatLimiter, requireDatabase, requireAuth, async (req, res) => {
